@@ -1,0 +1,10 @@
+# Default config for a single local run. full_slurm is the cluster counterpart and turns
+# wandb logging on; metrics are written to metrics.csv in the run directory either way.
+defaults:
+  - primacy_bias_config
+  - paths_default
+  - _self_
+
+group: default
+log_to_wandb: false
+wandb_project: noisy_plasticity

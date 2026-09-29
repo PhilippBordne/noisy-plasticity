@@ -1,0 +1,35 @@
+# @package hydra.launcher
+#
+# Template for launching the sweeps on a SLURM cluster via hydra-submitit-launcher.
+# The values marked CHANGE ME are site specific and must be adapted before use; the rest
+# are the settings the paper's runs were produced with.
+#
+# Note the interaction between `ntasks` and the `slurm_seed` resolver (experiments/run_sac.py):
+# each job runs `ntasks` copies of the same command and each copy offsets the seed by its
+# SLURM_PROCID, so with full_slurm's `seed: ${slurm_seed:${base_seed}}` and ntasks=3, base_seed=0
+# covers seeds 0, 1 and 2 in one job; sweep base_seed=0,3 for seeds 0-5.
+_target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
+
+partition: CHANGE_ME
+account: null # CHANGE ME if your cluster requires one
+timeout_min: 720
+
+submitit_folder: ${hydra.sweep.dir}/submitit/${group}/%j
+name: ${group}
+qos: null
+comment: null
+constraint: null
+gres: gpu:1
+cpus_per_gpu: null
+gpus_per_task: null
+mem_per_gpu: null
+mem_per_cpu: 3000
+signal_delay_s: 120
+max_num_timeout: 3
+additional_parameters:
+  ntasks: 3
+  cpus-per-task: 4
+  requeue: true
+array_parallelism: 256
+setup: null
+stderr_to_stdout: true

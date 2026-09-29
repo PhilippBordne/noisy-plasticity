@@ -1,0 +1,17 @@
+defaults:
+  - primacy_bias_config
+  - paths_default
+  - override hydra/launcher: slurm
+  - _self_
+
+log_to_wandb: true
+# offset by SLURM_PROCID, i.e. one seed per task in the job (see hydra/launcher/slurm.yaml).
+# Sweep base_seed, not seed: base_seed=0,3 with ntasks=3 gives seeds 0-5, whereas a plain
+# seed=0,3 would run ntasks identical copies per job (run_sac.py refuses to start those).
+base_seed: 0
+seed: ${slurm_seed:${base_seed}}
+
+hydra:
+  job:
+    env_set:
+      XLA_PYTHON_CLIENT_MEM_FRACTION: "0.15"

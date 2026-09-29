@@ -1,0 +1,47 @@
+# The paper's sweep. Everything not listed here is the dataclass default
+# (mlp 2x256, adam, lr 3e-4, bs 256, 1e6 steps, learning_starts 1000).
+#
+# The 900 runs behind the paper figures are this one multirun: 3 envs x 3 replay ratios x
+# 2 r_space x 5 noise x 2 reset = 180 jobs, each running 5 seeds (see the ntasks/slurm_seed
+# note in hydra/launcher/slurm.yaml):
+#
+#   python experiments/run_sac.py -m -cn sweep_base group=plastic_jax/optim
+#
+# Noise and reset are swept as config groups (noise/, reset/) rather than as single fields,
+# because the sweeper takes the full product of all swept values. Each group option sets
+# fields that belong together:
+#   noise/  both noise fields, so only one axis is non-zero at a time
+#           (none, obs_0.02, obs_0.05, act_0.2, act_0.3)
+#   reset/  reset_type and reset_freq, so reset_freq is null without resets
+#
+# To run a subset, override the group options, e.g. `noise=obs_0.05 reset=full`. Overriding
+# a field such as task.observation_noise instead applies it on top of every noise option and
+# launches duplicate runs.
+
+defaults:
+  - full_slurm
+  - noise: none
+  - reset: none
+  - override hydra/launcher: slurm
+  - _self_
+
+store_actor_ckpts: false
+detailed_stats: true
+# seed is base_seed + SLURM_PROCID from full_slurm, i.e. one seed per task in the job
+
+group: sweep
+
+hydra:
+  launcher:
+    additional_parameters:
+      ntasks: 5
+      cpus-per-task: 2
+
+  sweeper:
+    params:
+      task.env_id: dm_control/walker-run-v0,dm_control/quadruped-run-v0,dm_control/humanoid-walk-v0
+      learn.replay_ratio: 1,4,8
+      learn.r_space.type: none,ln
+      learn.w_space.type: none
+      noise: none,obs_0.02,obs_0.05,act_0.2,act_0.3
+      reset: none,full

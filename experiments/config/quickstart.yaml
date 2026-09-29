@@ -1,0 +1,22 @@
+# Smallest useful run: checks that the installation works end to end without wandb.
+#   python experiments/run_sac.py -cn quickstart
+# Takes a few minutes on CPU. See sweep_base.yaml for the paper's configuration.
+
+defaults:
+  - primacy_bias_config
+  - paths_default
+  - _self_
+
+group: quickstart
+log_to_wandb: false
+seed: 0
+detailed_stats: true
+
+task:
+  env_id: dm_control/walker-run-v0
+  total_steps: 10000
+  action_noise: 0.2
+
+learn:
+  lr: 3e-4
+  replay_ratio: 1

@@ -1,0 +1,29 @@
+# Where runs are written. Every parameter that distinguishes two runs of the paper's sweep
+# appears in the directory template below, so re-issuing the same command lands in the same
+# directory and resumes instead of starting over (see experiments/run_sac.py). The exception is
+# task.reward_noise, which the study keeps at 0: runs that differ only in it share a directory.
+# Keys and values are joined with "=" rather than ":", which Windows does not allow in paths.
+#
+# path_results is $NOISY_PLASTICITY_RESULTS, which run_sac.py defaults to <repo>/results -- the
+# directory figures/_paths.py reads from -- so the figure scripts find the runs without further
+# configuration. Set the variable to write (and read) them somewhere else; a relative value is
+# resolved against the cwd run_sac.py is launched from.
+
+run_name: ${gen_run_name:${learn.w_space.type},${learn.r_space.type},${learn.reset_type}}
+
+# The fallback only applies if the config is composed without run_sac.py (e.g. in tests). The repo
+# root cannot be computed here: ${hydra:runtime.cwd} fails because oc.env evaluates its default
+# eagerly, and in multirun the launcher resolves hydra.sweep.dir in the parent process before
+# HydraConfig is set ("HydraConfig was not set").
+path_results: ${oc.env:NOISY_PLASTICITY_RESULTS,results}
+
+hydra:
+  job:
+    chdir: true
+  run:
+    dir: ${path_results}/${group}/${task.env_id}/rr=${learn.replay_ratio}_onoise=${task.observation_noise}_anoise=${task.action_noise}/${learn.arch.type}_${learn.arch.depth}x${learn.arch.width}/${run_name}/lr=${learn.lr}_lambd=${learn.w_space.lambd}/${seed}
+  sweep:
+    dir: ${path_results}/${group}/${task.env_id}/rr=${learn.replay_ratio}_onoise=${task.observation_noise}_anoise=${task.action_noise}/${learn.arch.type}_${learn.arch.depth}x${learn.arch.width}/${run_name}/lr=${learn.lr}_lambd=${learn.w_space.lambd}/${seed}
+    # Hydra's default is ${hydra.job.num}, which would append a job-index level and break the
+    # resume-into-the-same-directory behaviour above. Every swept parameter is already in `dir`.
+    subdir: .

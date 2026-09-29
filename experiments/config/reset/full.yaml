@@ -1,0 +1,4 @@
+# @package learn
+# Full network reset every 200k environment steps.
+reset_type: full
+reset_freq: 200000

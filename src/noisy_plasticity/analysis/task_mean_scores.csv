@@ -1,0 +1,16 @@
+task.env_id,task.observation_noise,task.action_noise,eval_episode_return_noisy
+dm_control/humanoid-walk-v0,0.0,0.0,680.1908097160893
+dm_control/humanoid-walk-v0,0.0,0.2,642.2986513257646
+dm_control/humanoid-walk-v0,0.0,0.3,567.4602533834769
+dm_control/humanoid-walk-v0,0.02,0.0,534.0396795285556
+dm_control/humanoid-walk-v0,0.05,0.0,388.06164213956043
+dm_control/quadruped-run-v0,0.0,0.0,801.9868835177559
+dm_control/quadruped-run-v0,0.0,0.2,801.3981831903316
+dm_control/quadruped-run-v0,0.0,0.3,745.8611450588671
+dm_control/quadruped-run-v0,0.02,0.0,708.8073417178474
+dm_control/quadruped-run-v0,0.05,0.0,553.3368332461113
+dm_control/walker-run-v0,0.0,0.0,754.2653770247157
+dm_control/walker-run-v0,0.0,0.2,721.2127135733868
+dm_control/walker-run-v0,0.0,0.3,661.5543140978978
+dm_control/walker-run-v0,0.02,0.0,683.0990570793256
+dm_control/walker-run-v0,0.05,0.0,609.2297376689551
